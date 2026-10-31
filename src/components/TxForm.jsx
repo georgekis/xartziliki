@@ -136,14 +136,17 @@ export default function TxForm({ initial, children, categories, givers = [], giv
 
         <label className="field">
           <span className="label">Κατηγορία</span>
-          <select value={tx.category_id || ''} onChange={set('category_id')}>
-            <option value="">— Χωρίς κατηγορία —</option>
+          <select value={tx.category_id || ''} onChange={set('category_id')} className={tx.category_id ? '' : 'warn'}>
+            <option value="">— Διαλέξτε κατηγορία —</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.icon} {c.name}
               </option>
             ))}
           </select>
+          {!tx.category_id && tx.note && (
+            <span className="hint small">Δεν βρέθηκε κατηγορία. Διαλέξτε μία και την επόμενη φορά η εφαρμογή θα τη θυμάται.</span>
+          )}
         </label>
 
         <label className="field">

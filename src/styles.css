@@ -179,7 +179,7 @@ input, select, textarea {
 }
 textarea { resize: vertical; }
 input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-input.warn { border-color: var(--warning); }
+input.warn, select.warn { border-color: var(--warning); }
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
 .label { font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

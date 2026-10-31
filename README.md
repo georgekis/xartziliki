@@ -21,7 +21,8 @@
 2. Ανοίξτε το αρχείο [`supabase/schema.sql`](supabase/schema.sql) και **στο τέλος του** αλλάξτε τα δύο email (`mpampas@example.com`, `mama@example.com`) με τα πραγματικά email των γονιών, **με πεζά γράμματα**.
 3. Στο Supabase πηγαίνετε **SQL Editor → New query**, επικολλήστε όλο το αρχείο και πατήστε **Run**. Πρέπει να δείτε «Success».
    Μετά κάντε το ίδιο (νέο query → επικόλληση → Run) με το [`supabase/002_givers.sql`](supabase/002_givers.sql).
-   Τέλος, το ίδιο με το [`supabase/003_roles.sql`](supabase/003_roles.sql), αφού πρώτα γράψετε στη θέση του `ΒΑΛΤΕ_ΕΔΩ_ΤΟ_EMAIL_ΣΑΣ` το email του διαχειριστή.
+   Μετά το ίδιο με το [`supabase/003_roles.sql`](supabase/003_roles.sql), αφού πρώτα γράψετε στη θέση του `ΒΑΛΤΕ_ΕΔΩ_ΤΟ_EMAIL_ΣΑΣ` το email του διαχειριστή.
+   Τέλος, το ίδιο με το [`supabase/004_categories.sql`](supabase/004_categories.sql).
 4. Πηγαίνετε **Authentication → Sign In / Providers → Email** και βεβαιωθείτε ότι το **Confirm email** είναι **ενεργό**. Είναι σημαντικό για την ασφάλεια.
 5. Πηγαίνετε **Project Settings → API** (ή **Data API / API Keys**) και σημειώστε:
    - το **Project URL** (π.χ. `https://abcd1234.supabase.co`)
