@@ -1,0 +1,123 @@
+import { useState } from 'react'
+import { fmtMoney } from '../lib/format.js'
+
+/**
+ * Κάρτα επιβεβαίωσης/επεξεργασίας μιας καταχώρησης.
+ * initial: { id?, child_id, amount, spent_on, category_id, note, transcript, suggestedCategoryId? }
+ */
+export default function TxForm({ initial, children, categories, onSave, onDelete, onCancel }) {
+  const [tx, setTx] = useState({
+    ...initial,
+    amount: initial.amount == null ? '' : String(initial.amount).replace('.', ','),
+  })
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const set = (k) => (e) => setTx({ ...tx, [k]: e.target ? e.target.value : e })
+
+  const amount = Number(String(tx.amount).replace(',', '.'))
+  const missing = []
+  if (!tx.child_id) missing.push('παιδί')
+  if (!(amount > 0)) missing.push('ποσό')
+  if (!tx.spent_on) missing.push('ημερομηνία')
+
+  async function submit(e) {
+    e.preventDefault()
+    if (missing.length) return
+    setBusy(true)
+    setError('')
+    try {
+      await onSave({ ...tx, amount })
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+
+  async function remove() {
+    if (!confirm('Να διαγραφεί αυτή η καταχώρηση;')) return
+    setBusy(true)
+    try {
+      await onDelete(tx.id)
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="modal-backdrop" onClick={onCancel}>
+      <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+        <h2>{tx.id ? 'Επεξεργασία' : 'Επιβεβαίωση καταχώρησης'}</h2>
+
+        {tx.transcript && (
+          <p className="transcript">
+            <span aria-hidden>🎤</span> «{tx.transcript}»
+          </p>
+        )}
+
+        <div className="field">
+          <span className="label">Παιδί</span>
+          <div className="segmented">
+            {children.map((c, i) => (
+              <button
+                type="button"
+                key={c.id}
+                className={tx.child_id === c.id ? 'on' : ''}
+                style={{ '--c': `var(--series-${(i % 8) + 1})` }}
+                onClick={() => setTx({ ...tx, child_id: c.id })}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="row2">
+          <label className="field">
+            <span className="label">Ποσό (€)</span>
+            <input inputMode="decimal" value={tx.amount} onChange={set('amount')} placeholder="0,00" className={!(amount > 0) ? 'warn' : ''} />
+          </label>
+          <label className="field">
+            <span className="label">Ημερομηνία</span>
+            <input type="date" value={tx.spent_on} onChange={set('spent_on')} />
+          </label>
+        </div>
+
+        <label className="field">
+          <span className="label">Κατηγορία</span>
+          <select value={tx.category_id || ''} onChange={set('category_id')}>
+            <option value="">— Χωρίς κατηγορία —</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.icon} {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="field">
+          <span className="label">Σημείωση</span>
+          <textarea rows={2} value={tx.note || ''} onChange={set('note')} placeholder="Για τι τα ζήτησε;" />
+        </label>
+
+        {missing.length > 0 && <p className="hint warn-text">Λείπει: {missing.join(', ')}</p>}
+        {error && <p className="error">{error}</p>}
+
+        <div className="actions">
+          {tx.id && onDelete && (
+            <button type="button" className="btn danger ghost" onClick={remove} disabled={busy}>
+              Διαγραφή
+            </button>
+          )}
+          <span className="spacer" />
+          <button type="button" className="btn ghost" onClick={onCancel} disabled={busy}>
+            Άκυρο
+          </button>
+          <button type="submit" className="btn primary" disabled={busy || missing.length > 0}>
+            ✔ Αποθήκευση{amount > 0 ? ` ${fmtMoney(amount)}` : ''}
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}
