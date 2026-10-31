@@ -28,7 +28,7 @@ export default function VoiceEntry({ onCommand, onManual }) {
             </svg>
           </button>
           <p className="mic-caption">
-            {listening ? (interim ? `«${interim}»` : 'Σε ακούω…') : 'Πάτα και πες π.χ. «χθες Δημήτρης δύο ευρώ γιατί μπάλα»'}
+            {listening ? (interim ? `«${interim}»` : 'Σε ακούω…') : 'Πάτα και πες π.χ. «χθες Δημήτρης δύο ευρώ για την μπάλα»'}
           </p>
           {error && <p className="error">{error}</p>}
         </>
