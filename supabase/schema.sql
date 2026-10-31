@@ -54,6 +54,16 @@ create table if not exists public.transactions (
 );
 create index if not exists transactions_child_date on public.transactions (child_id, spent_on desc);
 
+-- Πρόσβαση μόνο για συνδεδεμένους χρήστες (οι ανώνυμοι δεν βλέπουν τίποτα).
+-- Το τι βλέπει ο καθένας το ορίζουν οι κανόνες RLS πιο κάτω.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.children, public.members, public.categories, public.learned_keywords, public.transactions
+  to authenticated;
+revoke all on
+  public.children, public.members, public.categories, public.learned_keywords, public.transactions
+  from anon;
+
 -- Βοηθητικές συναρτήσεις για τα δικαιώματα ---------------------------
 create or replace function public.my_email() returns text
   language sql stable as $$ select lower(coalesce(auth.jwt() ->> 'email', '')) $$;
