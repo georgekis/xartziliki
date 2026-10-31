@@ -5,7 +5,7 @@ import { fmtMoney } from '../lib/format.js'
  * Κάρτα επιβεβαίωσης/επεξεργασίας μιας καταχώρησης.
  * initial: { id?, child_id, amount, spent_on, category_id, note, transcript, suggestedCategoryId? }
  */
-export default function TxForm({ initial, children, categories, givers = [], onAddGiver, onSave, onDelete, onCancel }) {
+export default function TxForm({ initial, children, categories, givers = [], giverLabel, onAddGiver, onSave, onDelete, onCancel }) {
   const [tx, setTx] = useState({
     ...initial,
     amount: initial.amount == null ? '' : String(initial.amount).replace('.', ','),
@@ -84,6 +84,12 @@ export default function TxForm({ initial, children, categories, givers = [], onA
             ))}
           </div>
         </div>
+
+        {giverLabel && (
+          <p className="hint">
+            Από: <strong>{giverLabel}</strong>
+          </p>
+        )}
 
         {givers.length > 0 && (
           <div className="field">

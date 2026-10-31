@@ -1,5 +1,9 @@
 import { useState } from 'react'
 import * as api from '../lib/api.js'
+import { normalize } from '../lib/text.js'
+
+const ROLE_LABELS = { admin: 'Διαχειριστής', parent: 'Γονιός', relative: 'Συγγενής' }
+const EMPTY_MEMBER = { email: '', role: 'relative', child_id: '', giverName: '' }
 
 function useAction(reload) {
   const [error, setError] = useState('')
@@ -76,7 +80,11 @@ export default function Settings({ data, me, reload, onLogout }) {
   const { children, categories, members, givers } = data
   const [error, run] = useAction(reload)
   const [newChild, setNewChild] = useState('')
-  const [newMember, setNewMember] = useState({ email: '', role: 'child', child_id: '' })
+  const [newMember, setNewMember] = useState(EMPTY_MEMBER)
+  // Πριν την αναβάθμιση 003 δεν υπάρχει διαχειριστής: τότε τη διαχείριση την κάνουν οι γονείς.
+  const isAdmin = me.role === 'admin' || (me.role === 'parent' && !members.some((m) => m.role === 'admin'))
+  const roleLabel = (m) =>
+    m.role === 'child' ? `Παιδί: ${children.find((c) => c.id === m.child_id)?.name || '?'}` : ROLE_LABELS[m.role] || m.role
   const [newCat, setNewCat] = useState({ icon: '🏷️', name: '', keywords: '' })
   const [newGiver, setNewGiver] = useState('')
 
@@ -109,17 +117,22 @@ export default function Settings({ data, me, reload, onLogout }) {
 
       <section className="card">
         <h3>Ποιος έχει πρόσβαση</h3>
-        <p className="muted small">
-          Προσθέστε εδώ το email κάθε παιδιού. Μετά το παιδί ανοίγει την εφαρμογή, πατά «Νέος λογαριασμός» με αυτό το email και βλέπει μόνο τα δικά του.
-        </p>
+        {isAdmin ? (
+          <p className="muted small">
+            Προσθέστε εδώ το email όποιου θα χρησιμοποιεί την εφαρμογή. Μετά ανοίγει την εφαρμογή και πατά «Νέος λογαριασμός» με αυτό το email.
+            Ο <strong>συγγενής</strong> κάνει μόνο καταχωρήσεις και βλέπει μόνο τις δικές του· το <strong>παιδί</strong> βλέπει μόνο τα δικά του.
+          </p>
+        ) : (
+          <p className="muted small">Μόνο ο διαχειριστής μπορεί να αλλάξει ποιος έχει πρόσβαση.</p>
+        )}
         <table>
           <tbody>
             {members.map((m) => (
               <tr key={m.email}>
                 <td className="break">{m.email}</td>
-                <td>{m.role === 'parent' ? 'Γονιός' : `Παιδί: ${children.find((c) => c.id === m.child_id)?.name || '?'}`}</td>
+                <td>{roleLabel(m)}</td>
                 <td className="num">
-                  {m.email !== me.email && (
+                  {isAdmin && m.email !== me.email && (
                     <button className="btn danger ghost small" onClick={() => confirm(`Αφαίρεση πρόσβασης για ${m.email};`) && run(() => api.deleteMember(m.email))}>✕</button>
                   )}
                 </td>
@@ -127,21 +140,53 @@ export default function Settings({ data, me, reload, onLogout }) {
             ))}
           </tbody>
         </table>
-        <form
-          className="settings-row"
-          onSubmit={async (e) => {
-            e.preventDefault()
-            if (await run(() => api.saveMember(newMember))) setNewMember({ email: '', role: 'child', child_id: '' })
-          }}
-        >
-          <input type="email" className="grow" value={newMember.email} onChange={(e) => setNewMember({ ...newMember, email: e.target.value })} placeholder="email" required />
-          <select value={newMember.role === 'parent' ? 'parent' : newMember.child_id} onChange={(e) => setNewMember(e.target.value === 'parent' ? { ...newMember, role: 'parent', child_id: '' } : { ...newMember, role: 'child', child_id: e.target.value })} required>
-            <option value="" disabled>Ρόλος…</option>
-            {children.map((c) => <option key={c.id} value={c.id}>Παιδί: {c.name}</option>)}
-            <option value="parent">Γονιός</option>
-          </select>
-          <button className="btn">+ Προσθήκη</button>
-        </form>
+        {isAdmin && (
+          <form
+            className="settings-row"
+            onSubmit={async (e) => {
+              e.preventDefault()
+              const ok = await run(async () => {
+                await api.saveMember(newMember)
+                // Ο συγγενής «δένεται» με ένα όνομα του «Από» (π.χ. Παππούς), υπάρχον ή νέο.
+                if (newMember.role === 'relative' && newMember.giverName.trim()) {
+                  const email = newMember.email.trim().toLowerCase()
+                  const existing = givers.find((g) => normalize(g.name) === normalize(newMember.giverName.trim()))
+                  await api.saveGiver(existing ? { ...existing, email } : { name: newMember.giverName, email, sort: givers.length + 10 })
+                }
+              })
+              if (ok) setNewMember(EMPTY_MEMBER)
+            }}
+          >
+            <input type="email" className="grow" value={newMember.email} onChange={(e) => setNewMember({ ...newMember, email: e.target.value })} placeholder="email" required />
+            <select
+              value={newMember.role === 'child' ? newMember.child_id : newMember.role}
+              onChange={(e) => {
+                const v = e.target.value
+                setNewMember(['admin', 'parent', 'relative'].includes(v) ? { ...newMember, role: v, child_id: '' } : { ...newMember, role: 'child', child_id: v })
+              }}
+              required
+            >
+              <option value="" disabled>Ρόλος…</option>
+              <option value="relative">Συγγενής (μόνο καταχωρήσεις)</option>
+              {children.map((c) => <option key={c.id} value={c.id}>Παιδί: {c.name}</option>)}
+              <option value="parent">Γονιός</option>
+              <option value="admin">Διαχειριστής</option>
+            </select>
+            {newMember.role === 'relative' && (
+              <input
+                list="giver-names"
+                value={newMember.giverName}
+                onChange={(e) => setNewMember({ ...newMember, giverName: e.target.value })}
+                placeholder="Όνομα στο «Από», π.χ. Παππούς"
+                required
+              />
+            )}
+            <datalist id="giver-names">
+              {givers.filter((g) => !g.email).map((g) => <option key={g.id} value={g.name} />)}
+            </datalist>
+            <button className="btn">+ Προσθήκη</button>
+          </form>
+        )}
       </section>
 
       <section className="card">

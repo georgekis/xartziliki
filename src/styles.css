@@ -112,6 +112,7 @@ tr:last-child td { border-bottom: 0; }
 
 /* ---------- Δομή ---------- */
 .app { min-height: 100dvh; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+.app.no-tabbar { padding-bottom: env(safe-area-inset-bottom); }
 .topbar {
   position: sticky; top: 0; z-index: 5;
   padding: calc(12px + env(safe-area-inset-top)) 16px 12px;

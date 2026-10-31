@@ -123,7 +123,7 @@ function Authed({ email }) {
         <div className="card login-card">
           <h2>Δεν έχετε ακόμα πρόσβαση</h2>
           <p>
-            Ο λογαριασμός <strong>{email}</strong> δεν έχει προστεθεί. Ζητήστε από έναν γονιό να προσθέσει το email σας στις <em>Ρυθμίσεις → Ποιος έχει πρόσβαση</em> και μετά ανοίξτε ξανά την εφαρμογή.
+            Ο λογαριασμός <strong>{email}</strong> δεν έχει προστεθεί. Ζητήστε από τον διαχειριστή να προσθέσει το email σας στις <em>Ρυθμίσεις → Ποιος έχει πρόσβαση</em> και μετά ανοίξτε ξανά την εφαρμογή.
           </p>
           {error && <p className="error">{error}</p>}
           <button className="btn" onClick={() => window.location.reload()}>Δοκιμή ξανά</button>{' '}
@@ -144,15 +144,18 @@ function Authed({ email }) {
     )
 
   const { children, categories, transactions, learned, givers } = data
+  // Συγγενής (π.χ. παππούς): μόνο δικές του καταχωρήσεις, πάντα με το δικό του «Από».
+  const isRelative = me.role === 'relative'
   // Ο «δότης» που αντιστοιχεί στον συνδεδεμένο χρήστη: προεπιλογή στο «Από ποιον».
-  const myGiverId = givers.find((g) => g.email === me.email)?.id || null
+  const myGiver = givers.find((g) => g.email === me.email)
+  const myGiverId = myGiver?.id || null
   // Το giver_id στέλνεται μόνο αν έχει γίνει η αναβάθμιση της βάσης (002_givers.sql).
   const giverField = (id) => (givers.length ? { giver_id: id } : {})
 
   function openFromCommand(text) {
     const p = parseCommand(text, { children, categories, givers, learned })
     setForm({
-      ...giverField(p.giverId || myGiverId),
+      ...giverField(isRelative ? myGiverId : p.giverId || myGiverId),
       child_id: p.childId,
       amount: p.amount,
       spent_on: p.date,
@@ -188,7 +191,7 @@ function Authed({ email }) {
   const edit = (t) =>
     setForm({
       ...t,
-      ...giverField(t.giver_id || givers.find((g) => g.email && g.email === t.given_by)?.id || null),
+      ...giverField(isRelative ? myGiverId : t.giver_id || givers.find((g) => g.email && g.email === t.given_by)?.id || null),
       suggestedCategoryId: t.category_id,
     })
 
@@ -197,6 +200,41 @@ function Authed({ email }) {
     await reload()
     return g
   }
+
+  const txForm = form && (
+    <TxForm
+      initial={form}
+      children={children}
+      categories={categories}
+      givers={isRelative ? [] : givers}
+      giverLabel={isRelative ? myGiver?.name : undefined}
+      onAddGiver={isRelative ? undefined : addGiver}
+      onSave={save}
+      onDelete={form.id ? remove : undefined}
+      onCancel={() => setForm(null)}
+    />
+  )
+  const toastEl = toast && <div className="toast" role="status">{toast}</div>
+
+  if (isRelative)
+    return (
+      <div className="app no-tabbar">
+        <Header />
+        <main>
+          {error && <p className="error">{error}</p>}
+          <h2 className="greeting">Γεια σας{myGiver ? `, ${myGiver.name}` : ''} 👋</h2>
+          <p className="muted">Ό,τι δίνετε στα παιδιά, πείτε το στο μικρόφωνο. Βλέπετε και διορθώνετε μόνο τις δικές σας καταχωρήσεις.</p>
+          <VoiceEntry onCommand={openFromCommand} onManual={openManual} />
+          <h3 className="section-title">Οι καταχωρήσεις μου</h3>
+          <TxList transactions={transactions} children={children} categories={categories} onEdit={edit} empty="Ακόμα τίποτα." />
+          <div className="center pad">
+            <button className="btn" onClick={logout}>Αποσύνδεση</button>
+          </div>
+        </main>
+        {txForm}
+        {toastEl}
+      </div>
+    )
 
   const q = normalize(search.trim())
   const listed = transactions.filter(
@@ -264,19 +302,8 @@ function Authed({ email }) {
         ))}
       </nav>
 
-      {form && (
-        <TxForm
-          initial={form}
-          children={children}
-          categories={categories}
-          givers={givers}
-          onAddGiver={addGiver}
-          onSave={save}
-          onDelete={form.id ? remove : undefined}
-          onCancel={() => setForm(null)}
-        />
-      )}
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {txForm}
+      {toastEl}
     </div>
   )
 }
