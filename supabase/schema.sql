@@ -136,6 +136,6 @@ where not exists (select 1 from public.children);
 
 -- ΒΗΜΑ 2: τα email των δύο γονιών (με πεζά γράμματα) ------------------
 insert into public.members (email, role) values
-  ('mpampas@example.com', 'parent'),
-  ('mama@example.com',    'parent')
+  ('kkaragianna@gmail.com', 'parent'),
+  ('nena.lp@gmail.com',    'parent')
 on conflict (email) do nothing;
