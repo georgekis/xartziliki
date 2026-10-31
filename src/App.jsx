@@ -22,7 +22,7 @@ const TABS = [
   { id: 'settings', label: 'Ρυθμίσεις', icon: '⚙️' },
 ]
 
-const EMPTY = { children: [], categories: [], transactions: [], learned: {}, members: [] }
+const EMPTY = { children: [], categories: [], transactions: [], learned: {}, members: [], givers: [] }
 
 export default function App() {
   if (!isConfigured) return <NotConfigured />
@@ -143,11 +143,16 @@ function Authed({ email }) {
       </div>
     )
 
-  const { children, categories, transactions, learned } = data
+  const { children, categories, transactions, learned, givers } = data
+  // Ο «δότης» που αντιστοιχεί στον συνδεδεμένο χρήστη: προεπιλογή στο «Από ποιον».
+  const myGiverId = givers.find((g) => g.email === me.email)?.id || null
+  // Το giver_id στέλνεται μόνο αν έχει γίνει η αναβάθμιση της βάσης (002_givers.sql).
+  const giverField = (id) => (givers.length ? { giver_id: id } : {})
 
   function openFromCommand(text) {
-    const p = parseCommand(text, { children, categories, learned })
+    const p = parseCommand(text, { children, categories, givers, learned })
     setForm({
+      ...giverField(p.giverId || myGiverId),
       child_id: p.childId,
       amount: p.amount,
       spent_on: p.date,
@@ -159,7 +164,7 @@ function Authed({ email }) {
   }
 
   function openManual() {
-    setForm({ child_id: children.length === 1 ? children[0].id : null, amount: null, spent_on: toISO(new Date()), category_id: null, note: '' })
+    setForm({ ...giverField(myGiverId), child_id: children.length === 1 ? children[0].id : null, amount: null, spent_on: toISO(new Date()), category_id: null, note: '' })
   }
 
   async function save(tx) {
@@ -180,7 +185,18 @@ function Authed({ email }) {
     reload()
   }
 
-  const edit = (t) => setForm({ ...t, suggestedCategoryId: t.category_id })
+  const edit = (t) =>
+    setForm({
+      ...t,
+      ...giverField(t.giver_id || givers.find((g) => g.email && g.email === t.given_by)?.id || null),
+      suggestedCategoryId: t.category_id,
+    })
+
+  async function addGiver(name) {
+    const g = await api.saveGiver({ name, sort: givers.length + 10 })
+    await reload()
+    return g
+  }
 
   const q = normalize(search.trim())
   const listed = transactions.filter(
@@ -200,7 +216,7 @@ function Authed({ email }) {
               {children.map((c, i) => <ChildMonthCard key={c.id} child={c} index={i} transactions={transactions} />)}
             </div>
             <h3 className="section-title">Τελευταίες κινήσεις</h3>
-            <TxList transactions={transactions.slice(0, 6)} children={children} categories={categories} onEdit={edit} empty="Ακόμα τίποτα. Πατήστε το μικρόφωνο για την πρώτη καταχώρηση!" />
+            <TxList transactions={transactions.slice(0, 6)} children={children} categories={categories} givers={givers} onEdit={edit} empty="Ακόμα τίποτα. Πατήστε το μικρόφωνο για την πρώτη καταχώρηση!" />
             {transactions.length > 6 && (
               <div className="center">
                 <button className="link" onClick={() => setTab('list')}>Όλες οι κινήσεις →</button>
@@ -222,13 +238,13 @@ function Authed({ email }) {
               </div>
               <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Αναζήτηση στις σημειώσεις" />
             </div>
-            <TxList transactions={listed} children={children} categories={categories} onEdit={edit} />
+            <TxList transactions={listed} children={children} categories={categories} givers={givers} onEdit={edit} />
           </>
         )}
 
         {tab === 'reports' && (
           <Suspense fallback={<p className="muted center pad">Φόρτωση…</p>}>
-            <Reports transactions={transactions} children={children} categories={categories} onEdit={edit} />
+            <Reports transactions={transactions} children={children} categories={categories} givers={givers} onEdit={edit} />
           </Suspense>
         )}
 
@@ -253,6 +269,8 @@ function Authed({ email }) {
           initial={form}
           children={children}
           categories={categories}
+          givers={givers}
+          onAddGiver={addGiver}
           onSave={save}
           onDelete={form.id ? remove : undefined}
           onCancel={() => setForm(null)}

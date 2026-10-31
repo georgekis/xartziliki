@@ -192,6 +192,8 @@ input.warn { border-color: var(--warning); }
   font: inherit; cursor: pointer; border-radius: 10px;
   border: 2px solid var(--border); background: var(--surface-raised); color: var(--text-primary);
 }
+.segmented.givers button { flex: 0 1 auto; min-width: 0; padding: 0 14px; }
+.segmented button.add { border-style: dashed; color: var(--accent); }
 .segmented button.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--surface-raised)); font-weight: 700; }
 
 /* ---------- Φωνή ---------- */

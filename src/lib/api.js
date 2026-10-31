@@ -12,12 +12,13 @@ export async function fetchMember(email) {
 }
 
 export async function fetchAll() {
-  const [children, categories, transactions, learned, members] = await Promise.all([
+  const [children, categories, transactions, learned, members, givers] = await Promise.all([
     supabase.from('children').select('*').order('sort').order('created_at'),
     supabase.from('categories').select('*').order('sort').order('name'),
     supabase.from('transactions').select('*').order('spent_on', { ascending: false }).order('created_at', { ascending: false }),
     supabase.from('learned_keywords').select('word, category_id'),
     supabase.from('members').select('*').order('role').order('email'),
+    supabase.from('givers').select('*').order('sort').order('name'),
   ])
   return {
     children: check(children),
@@ -26,6 +27,8 @@ export async function fetchAll() {
     // Τα παιδιά δεν έχουν πρόσβαση σε αυτούς τους πίνακες: απλώς έρχονται κενοί.
     learned: Object.fromEntries((learned.data || []).map((r) => [r.word, r.category_id])),
     members: members.data || [],
+    // Κενό αν δεν έχει τρέξει ακόμα το supabase/002_givers.sql.
+    givers: givers.data || [],
   }
 }
 
@@ -38,6 +41,7 @@ export async function saveTransaction(tx) {
     note: tx.note || null,
     transcript: tx.transcript || null,
   }
+  if (tx.giver_id !== undefined) row.giver_id = tx.giver_id || null
   if (tx.id) return check(await supabase.from('transactions').update(row).eq('id', tx.id).select().single())
   return check(await supabase.from('transactions').insert(row).select().single())
 }
@@ -71,6 +75,16 @@ export async function saveMember(m) {
 
 export async function deleteMember(email) {
   check(await supabase.from('members').delete().eq('email', email))
+}
+
+export async function saveGiver(g) {
+  const row = { name: g.name.trim(), email: g.email ? g.email.trim().toLowerCase() : null, sort: g.sort ?? 99 }
+  if (g.id) return check(await supabase.from('givers').update(row).eq('id', g.id).select().single())
+  return check(await supabase.from('givers').insert(row).select().single())
+}
+
+export async function deleteGiver(id) {
+  check(await supabase.from('givers').delete().eq('id', id))
 }
 
 export async function saveCategory(c) {

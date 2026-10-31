@@ -7,8 +7,17 @@ const children = [
   { id: 'dimitris', name: 'Δημήτρης' },
 ]
 const categories = DEFAULT_CATEGORIES.map((c) => ({ ...c, id: c.name }))
+const givers = [
+  { id: 'dad', name: 'Μπαμπάς' },
+  { id: 'mom', name: 'Μαμά' },
+  { id: 'papous', name: 'Παππούς' },
+  { id: 'giagia', name: 'Γιαγιά' },
+  { id: 'theios', name: 'Θείος' },
+  { id: 'nikos', name: 'Θείος Νίκος' },
+  { id: 'maria', name: 'Θεία Μαρία' },
+]
 const today = new Date(2026, 9, 31) // Σάββατο 31/10/2026
-const parse = (text, extra = {}) => parseCommand(text, { children, categories, today, ...extra })
+const parse = (text, extra = {}) => parseCommand(text, { children, categories, givers, today, ...extra })
 
 describe('παραδείγματα του χρήστη', () => {
   it('31/12/2025 Ελπίδα 3 ευρώ σημειώσεις …', () => {
@@ -121,5 +130,25 @@ describe('σημειώσεις και κατηγορίες', () => {
 
   it('άγνωστη αιτία → χωρίς κατηγορία', () => {
     expect(parse('Ελπίδα 3 ευρώ γιατί ξέρω γω').categoryId).toBeNull()
+  })
+})
+
+describe('ποιος τα έδωσε', () => {
+  it.each([
+    ['χθες ο παππούς έδωσε στην Ελπίδα 10 ευρώ για σινεμά', 'papous', 'Σινεμά'],
+    ['Δημήτρης 5 ευρώ από τη γιαγιά για σουβλάκια', 'giagia', 'Σουβλάκια'],
+    ['Ελπίδα 20 ευρώ από τον θείο Νίκο γιατί είχε γιορτή', 'nikos', 'Είχε γιορτή'],
+    ['Ελπίδα 20 ευρώ η θεία Μαρία', 'maria', ''],
+    ['Δημήτρης 3 ευρώ ο θείος', 'theios', ''],
+    ['Ελπίδα 2 ευρώ σημειώσεις της τα έδωσε ο παππούς για παγωτό', 'papous', 'Της τα έδωσε ο παππούς για παγωτό'],
+    ['εχθές Δημήτρης δύο ευρώ γιατί μπάλα', null, 'Μπάλα'],
+  ])('%s', (text, giverId, note) => {
+    const r = parse(text)
+    expect(r.giverId).toBe(giverId)
+    expect(r.note).toBe(note)
+  })
+
+  it('το ποσό και το παιδί βρίσκονται κανονικά', () => {
+    expect(parse('ο παππούς έδωσε στον Δημήτρη πέντε ευρώ')).toMatchObject({ giverId: 'papous', childId: 'dimitris', amount: 5 })
   })
 })

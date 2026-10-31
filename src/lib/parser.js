@@ -29,6 +29,29 @@ export function findChild(norms, children, used = new Set()) {
   return null
 }
 
+// «Πυρήνας» λέξης για να ταιριάζουν οι πτώσεις: Νίκος/Νίκου/Νίκο, γιαγιά/γιαγιάς.
+const core = (w) => w.replace(/[σν]$/, '').replace(/(ου|[αεηιουω])$/, '')
+
+/**
+ * Βρίσκει ποιος έδωσε τα χρήματα («ο παππούς», «από τη γιαγιά», «ο θείος Νίκος»).
+ * Προτιμά το μεγαλύτερο ταίριασμα (π.χ. «θείος Νίκος» αντί για «θείος»).
+ */
+export function findGiver(norms, givers, used = new Set()) {
+  let best = null
+  for (const g of givers) {
+    const words = normalize(g.name).split(/\s+/).filter(Boolean).map(core)
+    if (!words.length || words.some((w) => w.length < 2)) continue
+    for (let i = 0; i + words.length <= norms.length; i++) {
+      if (words.every((w, k) => !used.has(i + k) && core(norms[i + k]) === w)) {
+        if (!best || words.length > best.indices.length) {
+          best = { giverId: g.id, indices: words.map((_, k) => i + k) }
+        }
+      }
+    }
+  }
+  return best
+}
+
 function findAmount(norms, used) {
   const candidates = []
   for (let i = 0; i < norms.length; i++) {
@@ -106,10 +129,10 @@ function capitalize(s) {
 
 /**
  * @param {string} text η φράση όπως την έδωσε η αναγνώριση φωνής
- * @param {{children, categories, learned?, today?}} ctx
- * @returns {{date, childId, amount, categoryId, note, transcript}}
+ * @param {{children, categories, givers?, learned?, today?}} ctx
+ * @returns {{date, childId, giverId, amount, categoryId, note, transcript}}
  */
-export function parseCommand(text, { children = [], categories = [], learned = {}, today = new Date() } = {}) {
+export function parseCommand(text, { children = [], categories = [], givers = [], learned = {}, today = new Date() } = {}) {
   const tokens = tokenize(text)
   const norms = tokens.map((t) => t.norm)
 
@@ -143,11 +166,16 @@ export function parseCommand(text, { children = [], categories = [], learned = {
   const ch = findChild(head, children, used)
   if (ch) used.add(ch.index)
 
-  // 4. Ποσό
+  // 4. Ποιος τα έδωσε (πριν τη σημείωση· αλλιώς και μέσα σε αυτήν, χωρίς να την πειράξουμε)
+  let gv = findGiver(head, givers, used)
+  if (gv) gv.indices.forEach((i) => used.add(i))
+  else if (markerIdx >= 0) gv = findGiver(norms.slice(noteStart), givers)
+
+  // 5. Ποσό
   const am = findAmount(head, used)
   if (am) am.indices.forEach((i) => used.add(i))
 
-  // 5. Σημείωση: μετά τον δείκτη, αλλιώς ό,τι περίσσεψε.
+  // 6. Σημείωση: μετά τον δείκτη, αλλιώς ό,τι περίσσεψε.
   let noteTokens
   if (markerIdx >= 0) {
     noteTokens = tokens.slice(noteStart)
@@ -156,7 +184,7 @@ export function parseCommand(text, { children = [], categories = [], learned = {
   }
   const note = capitalize(noteTokens.map((t) => t.orig).join(' ').trim())
 
-  // 6. Κατηγορία από τη σημείωση και τις λέξεις που περίσσεψαν.
+  // 7. Κατηγορία από τη σημείωση και τις λέξεις που περίσσεψαν.
   const words = [
     ...noteTokens.map((t) => t.norm),
     ...head.filter((_, i) => !used.has(i)),
@@ -167,6 +195,7 @@ export function parseCommand(text, { children = [], categories = [], learned = {
     date: d ? d.date : toISO(today),
     dateFound: !!d,
     childId: ch ? ch.childId : null,
+    giverId: gv ? gv.giverId : null,
     amount: am ? am.amount : null,
     categoryId,
     note,

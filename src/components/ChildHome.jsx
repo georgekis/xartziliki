@@ -5,7 +5,7 @@ import { fmtMoney } from '../lib/format.js'
 
 /** Η οθόνη του παιδιού: μόνο ανάγνωση, μόνο τα δικά του. */
 export default function ChildHome({ data, me, onLogout }) {
-  const { children, categories, transactions } = data
+  const { children, categories, transactions, givers } = data
   const child = children.find((c) => c.id === me.child_id)
   if (!child) return <p className="card pad">Δεν βρέθηκαν στοιχεία.</p>
   const index = children.findIndex((c) => c.id === child.id)
@@ -35,7 +35,7 @@ export default function ChildHome({ data, me, onLogout }) {
       )}
 
       <h3 className="section-title">Όλες οι κινήσεις</h3>
-      <TxList transactions={mine} children={children} categories={categories} showChild={false} />
+      <TxList transactions={mine} children={children} categories={categories} givers={givers} showChild={false} />
 
       <div className="center pad">
         <button className="btn" onClick={onLogout}>Αποσύνδεση</button>

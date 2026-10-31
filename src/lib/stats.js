@@ -92,10 +92,17 @@ export function byMonth(txs, children, from, to) {
   })
 }
 
-export function byGiver(txs) {
+/** Το όνομα αυτού που έδωσε τα χρήματα (ή, για παλιές καταχωρήσεις, αυτού που τις έγραψε). */
+export function giverName(t, givers = []) {
+  const g = givers.find((x) => x.id === t.giver_id) || givers.find((x) => x.email && x.email === t.given_by)
+  if (g) return g.name
+  return t.given_by ? t.given_by.split('@')[0] : '—'
+}
+
+export function byGiver(txs, givers = []) {
   const map = new Map()
   for (const t of txs) {
-    const g = t.given_by || '—'
+    const g = giverName(t, givers)
     const cur = map.get(g) || { giver: g, total: 0, count: 0 }
     cur.total += Number(t.amount)
     cur.count++
@@ -104,7 +111,7 @@ export function byGiver(txs) {
   return [...map.values()].map((r) => ({ ...r, total: Math.round(r.total * 100) / 100 })).sort((a, b) => b.total - a.total)
 }
 
-export function toCSV(txs, children, categories) {
+export function toCSV(txs, children, categories, givers = []) {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
   const head = ['Ημερομηνία', 'Παιδί', 'Ποσό', 'Κατηγορία', 'Σημείωση', 'Από']
   const rows = txs.map((t) => [
@@ -113,7 +120,7 @@ export function toCSV(txs, children, categories) {
     String(t.amount).replace('.', ','),
     categories.find((c) => c.id === t.category_id)?.name || '',
     t.note,
-    t.given_by,
+    giverName(t, givers),
   ])
   // BOM ώστε το Excel να διαβάζει σωστά τα ελληνικά. «;» για ελληνικές ρυθμίσεις Excel.
   return '﻿' + [head, ...rows].map((r) => r.map(esc).join(';')).join('\r\n')

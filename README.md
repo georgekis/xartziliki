@@ -16,6 +16,7 @@
 1. Στο [supabase.com](https://supabase.com) πατήστε **New project**. Όνομα: `xartziliki`, περιοχή (Region): **Central EU (Frankfurt)**. Κρατήστε κάπου τον κωδικό της βάσης.
 2. Ανοίξτε το αρχείο [`supabase/schema.sql`](supabase/schema.sql) και **στο τέλος του** αλλάξτε τα δύο email (`mpampas@example.com`, `mama@example.com`) με τα πραγματικά email των γονιών, **με πεζά γράμματα**.
 3. Στο Supabase πηγαίνετε **SQL Editor → New query**, επικολλήστε όλο το αρχείο και πατήστε **Run**. Πρέπει να δείτε «Success».
+   Μετά κάντε το ίδιο (νέο query → επικόλληση → Run) με το [`supabase/002_givers.sql`](supabase/002_givers.sql).
 4. Πηγαίνετε **Authentication → Sign In / Providers → Email** και βεβαιωθείτε ότι το **Confirm email** είναι **ενεργό**. Είναι σημαντικό για την ασφάλεια.
 5. Πηγαίνετε **Project Settings → API** (ή **Data API / API Keys**) και σημειώστε:
    - το **Project URL** (π.χ. `https://abcd1234.supabase.co`)

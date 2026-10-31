@@ -1,8 +1,8 @@
 import { fmtDate, fmtMoney, fmtMonthKey, monthKey } from '../lib/format.js'
-import { sum } from '../lib/stats.js'
+import { sum, giverName } from '../lib/stats.js'
 
 /** Λίστα κινήσεων ομαδοποιημένη ανά μήνα. */
-export default function TxList({ transactions, children, categories, onEdit, showChild = true, empty = 'Δεν υπάρχουν καταχωρήσεις.' }) {
+export default function TxList({ transactions, children, categories, givers = [], onEdit, showChild = true, empty = 'Δεν υπάρχουν καταχωρήσεις.' }) {
   if (!transactions.length) return <p className="muted center pad">{empty}</p>
 
   const groups = []
@@ -42,6 +42,7 @@ export default function TxList({ transactions, children, categories, onEdit, sho
                       <span className="tx-sub">
                         {fmtDate(t.spent_on)}
                         {cat ? ` · ${cat.name}` : ''}
+                        {givers.length > 0 && ` · από ${giverName(t, givers)}`}
                       </span>
                     </span>
                     <span className="tx-amount">{fmtMoney(t.amount)}</span>

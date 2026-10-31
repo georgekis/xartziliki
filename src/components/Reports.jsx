@@ -13,7 +13,7 @@ const tooltipProps = {
   cursor: { fill: 'var(--hover-wash)' },
 }
 
-export default function Reports({ transactions, children, categories, onEdit }) {
+export default function Reports({ transactions, children, categories, givers = [], onEdit }) {
   const [period, setPeriod] = useState('month')
   const [custom, setCustom] = useState({ from: '', to: '' })
   const [childId, setChildId] = useState('')
@@ -29,20 +29,18 @@ export default function Reports({ transactions, children, categories, onEdit }) 
   const cats = byCategory(txs, categories)
   const shownChildren = childId ? children.filter((c) => c.id === childId) : children
   const months = byMonth(txs, shownChildren, period === 'all' ? null : range.from, period === 'all' ? null : range.to)
-  const givers = byGiver(txs)
+  const byG = byGiver(txs, givers)
   const childIdx = children.findIndex((c) => c.id === childId)
   const catColor = childId ? seriesVar(childIdx) : 'var(--bar-neutral)'
 
   function exportCSV() {
-    const blob = new Blob([toCSV(txs, children, categories)], { type: 'text/csv;charset=utf-8' })
+    const blob = new Blob([toCSV(txs, children, categories, givers)], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `xartziliki_${range.from > '0001' ? range.from : 'arxi'}_${range.to < '9999' ? range.to : 'simera'}.csv`
     a.click()
     URL.revokeObjectURL(a.href)
   }
-
-  const memberName = (email) => email?.split('@')[0] || '—'
 
   return (
     <div className="reports">
@@ -187,15 +185,15 @@ export default function Reports({ transactions, children, categories, onEdit }) 
             </section>
           )}
 
-          {givers.length > 0 && (
+          {byG.length > 0 && (
             <section className="card">
               <h3>Ποιος τα έδωσε</h3>
               <table>
                 <tbody>
-                  {givers.map((g) => (
+                  {byG.map((g) => (
                     <tr key={g.giver}>
-                      <td>{memberName(g.giver)}</td>
-                      <td className="num muted">{g.count} φορές</td>
+                      <td>{g.giver}</td>
+                      <td className="num muted">{g.count} {g.count === 1 ? 'φορά' : 'φορές'}</td>
                       <td className="num">{fmtMoney(g.total)}</td>
                     </tr>
                   ))}
@@ -211,7 +209,7 @@ export default function Reports({ transactions, children, categories, onEdit }) 
             <button className="btn" onClick={exportCSV}>⬇ Εξαγωγή για Excel</button>
             <button className="btn" onClick={() => window.print()}>🖨 Εκτύπωση / PDF</button>
           </div>
-          {showList && <TxList transactions={txs} children={children} categories={categories} onEdit={onEdit} />}
+          {showList && <TxList transactions={txs} children={children} categories={categories} givers={givers} onEdit={onEdit} />}
         </>
       )}
     </div>

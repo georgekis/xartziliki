@@ -39,6 +39,25 @@ function ChildRow({ child, run }) {
   )
 }
 
+function GiverRow({ giver, run }) {
+  const [g, setG] = useState({ ...giver, email: giver.email || '' })
+  const dirty = g.name !== giver.name || g.email !== (giver.email || '')
+  return (
+    <form className="settings-row" onSubmit={(e) => { e.preventDefault(); run(() => api.saveGiver(g)) }}>
+      <input value={g.name} onChange={(e) => setG({ ...g, name: e.target.value })} aria-label="Όνομα" required />
+      <input type="email" className="grow" value={g.email} onChange={(e) => setG({ ...g, email: e.target.value })} placeholder="email λογαριασμού (προαιρετικό)" aria-label="Email" />
+      <button className="btn primary" disabled={!dirty}>Αποθήκευση</button>
+      <button
+        type="button"
+        className="btn danger ghost"
+        onClick={() => confirm(`Να αφαιρεθεί ο/η «${giver.name}»; Οι καταχωρήσεις μένουν, χωρίς «Από».`) && run(() => api.deleteGiver(giver.id))}
+      >
+        ✕
+      </button>
+    </form>
+  )
+}
+
 function CategoryRow({ cat, run }) {
   const [c, setC] = useState({ ...cat, keywords: (cat.keywords || []).join(', ') })
   const dirty = c.name !== cat.name || c.icon !== cat.icon || c.keywords !== (cat.keywords || []).join(', ')
@@ -54,11 +73,12 @@ function CategoryRow({ cat, run }) {
 }
 
 export default function Settings({ data, me, reload, onLogout }) {
-  const { children, categories, members } = data
+  const { children, categories, members, givers } = data
   const [error, run] = useAction(reload)
   const [newChild, setNewChild] = useState('')
   const [newMember, setNewMember] = useState({ email: '', role: 'child', child_id: '' })
   const [newCat, setNewCat] = useState({ icon: '🏷️', name: '', keywords: '' })
+  const [newGiver, setNewGiver] = useState('')
 
   return (
     <div className="settings">
@@ -70,6 +90,19 @@ export default function Settings({ data, me, reload, onLogout }) {
         {children.map((c) => <ChildRow key={c.id + c.name + c.monthly_limit} child={c} run={run} />)}
         <form className="settings-row" onSubmit={async (e) => { e.preventDefault(); if (await run(() => api.saveChild({ name: newChild, sort: children.length }))) setNewChild('') }}>
           <input value={newChild} onChange={(e) => setNewChild(e.target.value)} placeholder="Όνομα νέου παιδιού" required />
+          <button className="btn">+ Προσθήκη</button>
+        </form>
+      </section>
+
+      <section className="card">
+        <h3>Ποιος δίνει χρήματα</h3>
+        <p className="muted small">
+          Γονείς, παππούδες, θείοι… Επιλέγονται στο «Από ποιον» κάθε καταχώρησης ή αναγνωρίζονται από τη φωνή (π.χ. «από τον παππού»). Το email συμπληρώνεται μόνο
+          για όποιον έχει λογαριασμό: έτσι οι δικές του καταχωρήσεις παίρνουν αυτόματα το όνομά του.
+        </p>
+        {givers.map((g) => <GiverRow key={g.id + g.name + g.email} giver={g} run={run} />)}
+        <form className="settings-row" onSubmit={async (e) => { e.preventDefault(); if (await run(() => api.saveGiver({ name: newGiver, sort: givers.length + 10 }))) setNewGiver('') }}>
+          <input value={newGiver} onChange={(e) => setNewGiver(e.target.value)} placeholder="π.χ. Θεία Μαρία" required />
           <button className="btn">+ Προσθήκη</button>
         </form>
       </section>

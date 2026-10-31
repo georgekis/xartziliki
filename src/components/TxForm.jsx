@@ -5,13 +5,26 @@ import { fmtMoney } from '../lib/format.js'
  * Κάρτα επιβεβαίωσης/επεξεργασίας μιας καταχώρησης.
  * initial: { id?, child_id, amount, spent_on, category_id, note, transcript, suggestedCategoryId? }
  */
-export default function TxForm({ initial, children, categories, onSave, onDelete, onCancel }) {
+export default function TxForm({ initial, children, categories, givers = [], onAddGiver, onSave, onDelete, onCancel }) {
   const [tx, setTx] = useState({
     ...initial,
     amount: initial.amount == null ? '' : String(initial.amount).replace('.', ','),
   })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [newGiver, setNewGiver] = useState(null) // null = κλειστό, '' = ανοιχτό πεδίο
+
+  async function addGiver() {
+    const name = (newGiver || '').trim()
+    if (!name) return
+    try {
+      const g = await onAddGiver(name)
+      setTx({ ...tx, giver_id: g.id })
+      setNewGiver(null)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
   const set = (k) => (e) => setTx({ ...tx, [k]: e.target ? e.target.value : e })
 
   const amount = Number(String(tx.amount).replace(',', '.'))
@@ -71,6 +84,38 @@ export default function TxForm({ initial, children, categories, onSave, onDelete
             ))}
           </div>
         </div>
+
+        {givers.length > 0 && (
+          <div className="field">
+            <span className="label">Από ποιον</span>
+            <div className="segmented givers">
+              {givers.map((g) => (
+                <button type="button" key={g.id} className={tx.giver_id === g.id ? 'on' : ''} onClick={() => setTx({ ...tx, giver_id: g.id })}>
+                  {g.name}
+                </button>
+              ))}
+              {onAddGiver && newGiver === null && (
+                <button type="button" className="add" onClick={() => setNewGiver('')}>
+                  + Άλλος
+                </button>
+              )}
+            </div>
+            {newGiver !== null && (
+              <div className="type-command">
+                <input
+                  autoFocus
+                  value={newGiver}
+                  onChange={(e) => setNewGiver(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addGiver())}
+                  placeholder="π.χ. Θείος Νίκος"
+                />
+                <button type="button" className="btn" onClick={addGiver} disabled={!newGiver.trim()}>
+                  Προσθήκη
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="row2">
           <label className="field">
