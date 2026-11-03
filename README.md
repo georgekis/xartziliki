@@ -83,4 +83,31 @@ npm run build
 - **Τεχνολογίες:** React + Vite (PWA), Supabase (Postgres, Auth, Realtime), Recharts.
 - `src/lib/parser.js`: μετατρέπει τη φράση σε καταχώρηση (ημερομηνίες στο `dates.js`, αριθμοί στο `numbers.js`, κατηγορίες στο `categorize.js`).
 - `supabase/schema.sql`: πίνακες και κανόνες πρόσβασης (Row Level Security). Οι γονείς έχουν πλήρη πρόσβαση. Τα παιδιά βλέπουν μόνο τα δικά τους και δεν μπορούν να αλλάξουν τίποτα.
-Δοκιμή από VS Code
+
+---
+
+## Αλλαγές από το VS Code
+
+Η ροή κάθε φορά:
+1. 🔄 **Sync** (κάτω αριστερά), για να πάρετε πρώτα τις τελευταίες αλλαγές.
+2. ✏️ Αλλάζετε τα αρχεία και πατάτε **Ctrl+S**.
+3. 👀 (Προαιρετικά) Ελέγχετε στο `npm run dev` → http://localhost:5173/
+4. ✓ **Commit** στο Source Control (Ctrl+Shift+G), με ένα μήνυμα.
+5. 🔄 **Sync**, για να ανεβούν στο GitHub. Το Vercel ανεβάζει τη νέα έκδοση μόνο του σε 1–2 λεπτά.
+
+### Πού είναι τι
+
+| Θέλω να αλλάξω… | Αρχείο |
+|---|---|
+| Χρώματα παιδιών (τελείες, μπάρες, γραφήματα) | `src/styles.css` → `--series-1`, `--series-2` (3 σημεία: φωτεινό και σκούρο θέμα) |
+| Κύριο χρώμα (μικρόφωνο, κουμπιά) | `src/styles.css` → `--accent` |
+| Κείμενο κάτω από το μικρόφωνο | `src/components/VoiceEntry.jsx` |
+| Κάρτα επιβεβαίωσης | `src/components/TxForm.jsx` |
+| Αρχική οθόνη, καρτέλες | `src/App.jsx` |
+| Κάρτα παιδιού (μήνας, όριο) | `src/components/MonthSummary.jsx` |
+| Αναφορές και γραφήματα | `src/components/Reports.jsx` |
+| Ρυθμίσεις | `src/components/Settings.jsx` |
+| Οθόνη του παιδιού | `src/components/ChildHome.jsx` |
+| Λέξεις που καταλαβαίνει η φωνή | `src/lib/parser.js`, `dates.js`, `numbers.js` |
+
+Οι κατηγορίες και οι λέξεις-κλειδιά τους αλλάζουν από την ίδια την εφαρμογή (**Ρυθμίσεις → Κατηγορίες**), όχι από τα αρχεία.
