@@ -83,3 +83,4 @@ npm run build
 - **Τεχνολογίες:** React + Vite (PWA), Supabase (Postgres, Auth, Realtime), Recharts.
 - `src/lib/parser.js`: μετατρέπει τη φράση σε καταχώρηση (ημερομηνίες στο `dates.js`, αριθμοί στο `numbers.js`, κατηγορίες στο `categorize.js`).
 - `supabase/schema.sql`: πίνακες και κανόνες πρόσβασης (Row Level Security). Οι γονείς έχουν πλήρη πρόσβαση. Τα παιδιά βλέπουν μόνο τα δικά τους και δεν μπορούν να αλλάξουν τίποτα.
+Δοκιμή από VS Code
