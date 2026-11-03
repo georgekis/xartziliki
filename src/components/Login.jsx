@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import PasswordInput from './PasswordInput.jsx'
 
 const MESSAGES = {
   'Invalid login credentials': 'Λάθος email ή κωδικός.',
@@ -45,7 +46,7 @@ export default function Login() {
           {mode !== 'reset' && (
             <label className="field">
               <span className="label">Κωδικός</span>
-              <input type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <PasswordInput autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required />
             </label>
           )}
           {error && <p className="error">{error}</p>}

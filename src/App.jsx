@@ -5,6 +5,7 @@ import { parseCommand } from './lib/parser.js'
 import { toISO } from './lib/dates.js'
 import { normalize } from './lib/text.js'
 import Login from './components/Login.jsx'
+import PasswordInput from './components/PasswordInput.jsx'
 import VoiceEntry from './components/VoiceEntry.jsx'
 import TxForm from './components/TxForm.jsx'
 import TxList from './components/TxList.jsx'
@@ -337,7 +338,7 @@ function NewPassword({ onDone }) {
         <h2>Νέος κωδικός</h2>
         <label className="field">
           <span className="label">Κωδικός</span>
-          <input type="password" minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} required autoComplete="new-password" />
+          <PasswordInput minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} required autoComplete="new-password" />
         </label>
         {error && <p className="error">{error}</p>}
         <button className="btn primary full">Αποθήκευση</button>

@@ -17,8 +17,8 @@
   --good-text: #006300;
   --warning: #fab219;
   --critical: #d03b3b;
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
+  --series-1: #b62ad6;
+  --series-2: #344ceb;
   --series-3: #1baf7a;
   --series-4: #eda100;
   --series-5: #e87ba4;
@@ -45,8 +45,8 @@
     --accent: #3987e5;
     --bar-neutral: #9a988f;
     --good-text: #0ca30c;
-    --series-1: #3987e5;
-    --series-2: #d95926;
+    --series-1: #b62ad6;
+    --series-2: #344ceb;
     --series-3: #199e70;
     --series-4: #c98500;
     --series-5: #d55181;
@@ -71,8 +71,8 @@
   --accent: #3987e5;
   --bar-neutral: #9a988f;
   --good-text: #0ca30c;
-  --series-1: #3987e5;
-  --series-2: #d95926;
+  --series-1: #b62ad6;
+  --series-2: #344ceb;
   --series-3: #199e70;
   --series-4: #c98500;
   --series-5: #d55181;
@@ -319,3 +319,14 @@ button.tx:hover { background: var(--hover-wash); }
   details { display: block; }
   details > summary { display: none; }
 }
+
+/* ---------- Κωδικός με "ματάκι" ---------- */
+.password-field { position: relative; }
+.password-field input { padding-right: 48px; }
+.password-field .eye {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px; border: 0; border-radius: 8px; 
+  background: none; cursor: pointer; font-size: 1.1rem;
+}
+.password-field .eye:hover { background: var(--hover-wash); }
+  
