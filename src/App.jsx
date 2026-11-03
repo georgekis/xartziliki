@@ -115,7 +115,15 @@ function Authed({ email }) {
     }
   }, [tab])
 
-  const logout = () => supabase.auth.signOut()
+  const logout = () => {
+    // Μετά την επόμενη σύνδεση ξεκινάμε πάντα από την Αρχική.
+    try {
+      localStorage.removeItem('tab')
+    } catch {
+      /* ιδιωτική περιήγηση */
+    }
+    supabase.auth.signOut()
+  }
 
   if (me === undefined) return <Splash />
   if (me === null)
